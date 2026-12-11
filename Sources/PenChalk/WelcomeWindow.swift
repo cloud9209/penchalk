@@ -42,7 +42,7 @@ final class WelcomeWindowController: NSWindowController {
         let rows = NSStackView(views: [
             Self.makeRow(key: "⌥ Tab", text: L10n.text("Start or stop drawing on the screen", "화면에 그리기 시작, 끝")),
             Self.makeRow(key: "B A L R E", text: L10n.text("Brush, arrow, line, rectangle, ellipse", "브러시, 화살표, 선, 사각형, 원")),
-            Self.makeRow(key: nil, text: L10n.text("Toolbar button that shows the keys you press", "누른 키를 화면에 보여 주는 도구 모음 버튼")),
+            Self.makeRow(key: nil, text: L10n.text("Toolbar button that shows keys you press while drawing", "그리는 동안 누른 키를 보여 주는 도구 모음 버튼")),
         ])
         rows.orientation = .vertical
         rows.alignment = .leading

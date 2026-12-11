@@ -15,7 +15,7 @@ I record coding lectures, and I kept needing three things at once: a pen that wo
 - **Draw over anything.** Press `⌥Tab` and draw on top of any app, on every display. Brush strokes are smoothed as you draw.
 - **Shapes.** Arrow, line, rectangle, and ellipse. Hold `Shift` for squares, circles, and 45° lines.
 - **Drawings stay until you leave.** Nothing fades out on a timer. Turning drawing mode off clears the screen; turn it back on and press `⌘Z` to bring the drawings back.
-- **Show pressed keys.** When turned on, every key you press appears in large keycaps near the bottom of the screen and fades after a moment. Useful when you explain shortcuts.
+- **Show pressed keys.** When turned on, every key you press while drawing mode is on appears in large keycaps near the bottom of the screen and fades after a moment. Useful when you explain shortcuts.
 - **A toolbar only you can see.** The toolbar is excluded from macOS screen capture, so it does not show up in screenshots or recordings made with the system capture. Your drawings and the keycaps do. Other recording tools may behave differently.
 - **Automatic updates.** New versions download in the background and install when you quit the app, so no update window interrupts a recording.
 
@@ -46,9 +46,9 @@ You can also click everything in the toolbar. Each button shows its shortcut.
 
 Turn it on with the keyboard button in the toolbar or from the menu bar menu. There is no shortcut for it on purpose: any key could be the one you want to show.
 
-- It works in every app, whether or not drawing mode is on.
+- Keys are shown only while drawing mode is on (`⌥Tab`). Outside drawing mode PenChalk does not listen to the keyboard at all, so normal typing never shows up.
 - Combinations with a modifier replace what is on screen. Keys pressed one after another without a modifier line up in a row, up to eight.
-- While it is on, everything you type is shown, so turn it off before typing something private. Keys typed into fields that macOS protects (secure text fields) never reach the app.
+- While drawing mode and this option are both on, every key you press is shown. Keys typed into fields that macOS protects (secure text fields) never reach the app.
 
 ## Permissions and privacy
 

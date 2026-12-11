@@ -68,32 +68,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: 키 입력 표시
 
     private func showKeystroke(keyCode: Int, flags: CGEventFlags) {
-        guard let keycaps = KeystrokeFormatter.keycaps(keyCode: keyCode, flags: flags) else { return }
+        guard isDrawingModeOn, let keycaps = KeystrokeFormatter.keycaps(keyCode: keyCode, flags: flags) else { return }
         // 키 입력을 받는 창이 있는 화면에 보여 준다.
         guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
         keystrokeWindow.show(keycaps, extendsSequence: !KeystrokeFormatter.isCombination(flags: flags), on: screen)
     }
 
-    /// 설정에 맞춰 듣기를 시작하거나 멈춘다. 권한이 없으면 허용될 때까지 2초마다 다시 확인한다.
+    /// 키 입력 표시가 켜져 있고 그리기 모드일 때만 키를 듣는다(2026-12-11 시몬 요청).
+    /// 그리기 모드가 아니면 듣지 않으므로 평소 타이핑은 화면에 뜨지 않는다.
+    /// 권한은 키 입력 표시를 켤 때 미리 묻고, 허용될 때까지 2초마다 다시 확인한다.
     private func applyKeystrokeSetting() {
         keystrokeAccessTimer?.invalidate()
         keystrokeAccessTimer = nil
-        if state.showsKeystrokes {
-            if keystrokeMonitor?.start() != true {
-                KeystrokeMonitor.requestAccess()
-                keystrokeAccessTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] timer in
-                    guard let self, self.keystrokeMonitor?.start() == true else { return }
-                    timer.invalidate()
-                    self.keystrokeAccessTimer = nil
-                    NSLog("PenChalk: keystroke display listening = 1")
-                    self.refreshStatusItem()
-                }
+        if state.showsKeystrokes && !KeystrokeMonitor.hasAccess {
+            KeystrokeMonitor.requestAccess()
+            keystrokeAccessTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] timer in
+                guard let self, KeystrokeMonitor.hasAccess else { return }
+                timer.invalidate()
+                self.keystrokeAccessTimer = nil
+                self.applyKeystrokeSetting()
             }
+        }
+        if state.showsKeystrokes && isDrawingModeOn {
+            keystrokeMonitor?.start()
         } else {
             keystrokeMonitor?.stop()
             keystrokeWindow.hide()
         }
-        NSLog("PenChalk: keystroke display enabled = %d, listening = %d", state.showsKeystrokes ? 1 : 0, keystrokeMonitor?.isRunning == true ? 1 : 0)
+        NSLog("PenChalk: keystroke display enabled = %d, drawing = %d, listening = %d",
+              state.showsKeystrokes ? 1 : 0, isDrawingModeOn ? 1 : 0, keystrokeMonitor?.isRunning == true ? 1 : 0)
         refreshStatusItem()
     }
 
@@ -166,6 +169,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         isDrawingModeOn = true
         UsageStats.shared.drawingStarted()
+        applyKeystrokeSetting()
         refreshStatusItem()
     }
 
@@ -179,6 +183,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         isDrawingModeOn = false
         UsageStats.shared.drawingEnded()
+        applyKeystrokeSetting()
         refreshStatusItem()
         if restoresPreviousApplication { previousApplication?.activate() }
     }
@@ -307,6 +312,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hotKeyFailureMenuItem?.isHidden = hotKey?.isRegistered != false
         keystrokeMenuItem?.state = state.showsKeystrokes ? .on : .off
         usageStatsMenuItem?.state = UsageStats.shared.isEnabled ? .on : .off
-        keystrokeAccessMenuItem?.isHidden = !state.showsKeystrokes || keystrokeMonitor?.isRunning == true
+        keystrokeAccessMenuItem?.isHidden = !state.showsKeystrokes || KeystrokeMonitor.hasAccess
     }
 }
