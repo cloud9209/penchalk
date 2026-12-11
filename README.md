@@ -85,6 +85,10 @@ To toggle drawing mode from another tool, post the distributed notification `clu
 
 Code comments are in Korean. A Korean version of this document is at [docs/README.ko.md](docs/README.ko.md).
 
+## Feedback
+
+Choose **Send Feedback…** in the menu bar menu, or email [info@projact.kr](mailto:info@projact.kr). Bug reports and ideas are welcome as [GitHub issues](https://github.com/cloud9209/penchalk/issues) too.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

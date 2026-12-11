@@ -4,6 +4,8 @@ import Carbon.HIToolbox
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// 다른 도구(Raycast 등)에서 그리기 모드를 켜고 끌 때 보내는 알림 이름.
     static let toggleNotification = Notification.Name("club.vibebuild.penchalk.toggle")
+    /// 문의 메일 주소(2026-12-11 시몬이 정함).
+    static let feedbackAddress = "info@projact.kr"
 
     private let state = AppSettings.shared
     private let history = History()
@@ -105,6 +107,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func toggleUsageStats() {
         UsageStats.shared.isEnabled.toggle()
         refreshStatusItem()
+    }
+
+    /// 메일 앱으로 문의 메일을 연다. 앱 버전과 macOS 버전을 본문에 미리 넣는다.
+    @objc private func sendFeedback() {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
+        let body = "\n\n---\nPenChalk \(version)\nmacOS \(ProcessInfo.processInfo.operatingSystemVersionString)"
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = Self.feedbackAddress
+        components.queryItems = [URLQueryItem(name: "subject", value: "PenChalk feedback"), URLQueryItem(name: "body", value: body)]
+        if let url = components.url { NSWorkspace.shared.open(url) }
     }
 
     @objc private func showWelcome() {
@@ -270,6 +283,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let help = NSMenuItem(title: L10n.text("How to Use PenChalk", "PenChalk 사용법"), action: #selector(showWelcome), keyEquivalent: "")
         help.target = self
         menu.addItem(help)
+        let feedback = NSMenuItem(title: L10n.text("Send Feedback…", "문의하기…"), action: #selector(sendFeedback), keyEquivalent: "")
+        feedback.target = self
+        menu.addItem(feedback)
         if updater.isAvailable {
             let update = NSMenuItem(title: L10n.text("Check for Updates…", "업데이트 확인…"), action: #selector(AppUpdater.checkForUpdates), keyEquivalent: "")
             update.target = updater
