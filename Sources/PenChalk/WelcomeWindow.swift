@@ -48,10 +48,16 @@ final class WelcomeWindowController: NSWindowController {
         rows.alignment = .leading
         rows.spacing = 10
 
-        let note = NSTextField(wrappingLabelWithString: L10n.text(
-            "Open this window again from the PenChalk icon in the menu bar.",
-            "이 창은 메뉴 막대의 PenChalk 아이콘에서 다시 열 수 있습니다."
-        ))
+        let note = NSTextField(wrappingLabelWithString: UsageStats.shared.isAvailable
+            ? L10n.text(
+                "Open this window again from the PenChalk icon in the menu bar. PenChalk sends anonymous counts of how often it is used, never what you type or draw. Turn this off in the same menu.",
+                "이 창은 메뉴 막대의 PenChalk 아이콘에서 다시 열 수 있습니다. PenChalk은 얼마나 쓰였는지 횟수만 익명으로 보내고, 입력하거나 그린 내용은 보내지 않습니다. 같은 메뉴에서 끌 수 있습니다."
+            )
+            : L10n.text(
+                "Open this window again from the PenChalk icon in the menu bar.",
+                "이 창은 메뉴 막대의 PenChalk 아이콘에서 다시 열 수 있습니다."
+            ))
+        note.preferredMaxLayoutWidth = 388
         note.font = .systemFont(ofSize: 12)
         note.textColor = .secondaryLabelColor
         note.alignment = .center

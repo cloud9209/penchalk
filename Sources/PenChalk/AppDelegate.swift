@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var keystrokeMenuItem: NSMenuItem?
     private var keystrokeAccessMenuItem: NSMenuItem?
     private var keystrokeAccessTimer: Timer?
+    private var usageStatsMenuItem: NSMenuItem?
     private var statusItem: NSStatusItem?
     private var toggleMenuItem: NSMenuItem?
     private var keyMonitor: Any?
@@ -48,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         if WelcomeWindowController.isFirstLaunch { welcome.present() }
+        UsageStats.shared.appOpened()
     }
 
     // 앱을 다시 열면(Spotlight, Finder) 그리기 모드를 켠다.
@@ -100,12 +102,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         showKeystroke(keyCode: keyCode, flags: CGEventFlags(rawValue: flags))
     }
 
+    @objc private func toggleUsageStats() {
+        UsageStats.shared.isEnabled.toggle()
+        refreshStatusItem()
+    }
+
     @objc private func showWelcome() {
         welcome.present()
     }
 
     @objc private func toggleKeystrokeDisplay() {
         state.showsKeystrokes.toggle()
+        if state.showsKeystrokes { UsageStats.shared.keystrokeDisplayTurnedOn() }
         applyKeystrokeSetting()
     }
 
@@ -144,6 +152,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         isDrawingModeOn = true
+        UsageStats.shared.drawingStarted()
         refreshStatusItem()
     }
 
@@ -156,6 +165,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self.keyMonitor = nil
         }
         isDrawingModeOn = false
+        UsageStats.shared.drawingEnded()
         refreshStatusItem()
         if restoresPreviousApplication { previousApplication?.activate() }
     }
@@ -251,6 +261,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         keystrokeAccess.target = self
         menu.addItem(keystrokeAccess)
         keystrokeAccessMenuItem = keystrokeAccess
+        if UsageStats.shared.isAvailable {
+            let stats = NSMenuItem(title: L10n.text("Share Anonymous Usage Stats", "익명 사용 통계 보내기"), action: #selector(toggleUsageStats), keyEquivalent: "")
+            stats.target = self
+            menu.addItem(stats)
+            usageStatsMenuItem = stats
+        }
         let help = NSMenuItem(title: L10n.text("How to Use PenChalk", "PenChalk 사용법"), action: #selector(showWelcome), keyEquivalent: "")
         help.target = self
         menu.addItem(help)
@@ -274,6 +290,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             : L10n.text("Start Drawing (⌥Tab)", "그리기 켜기 (⌥Tab)")
         hotKeyFailureMenuItem?.isHidden = hotKey?.isRegistered != false
         keystrokeMenuItem?.state = state.showsKeystrokes ? .on : .off
+        usageStatsMenuItem?.state = UsageStats.shared.isEnabled ? .on : .off
         keystrokeAccessMenuItem?.isHidden = !state.showsKeystrokes || keystrokeMonitor?.isRunning == true
     }
 }

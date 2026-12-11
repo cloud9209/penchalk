@@ -92,6 +92,7 @@ final class CanvasView: NSView {
             return
         }
         history.recordAdded(finished, on: self)
+        UsageStats.shared.shapeAdded(tool: liveTool)
     }
 
     private func currentPath(to point: CGPoint, constrained: Bool) -> CGPath {

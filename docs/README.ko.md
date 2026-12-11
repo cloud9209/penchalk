@@ -33,6 +33,12 @@
 - 켜 둔 동안에는 타이핑하는 글자도 화면과 녹화에 뜬다. 암호를 칠 때는 끈다. macOS가 보호하는 암호 입력 칸의 키는 앱에 전달되지 않는다.
 - macOS의 입력 모니터링 권한이 필요하다. 받은 키는 저장하지 않는다.
 
+## 익명 사용 통계
+
+- 배포용 빌드는 얼마나 쓰였는지 횟수만 PostHog로 보낸다. 앱 실행, 그리기 모드 시작, 그리기 모드 한 번에 도구별로 그린 개수, 키 입력 표시를 켠 일이다.
+- 함께 보내는 것은 앱 버전, macOS 버전, 처음 실행할 때 만든 무작위 ID다. 누른 키의 내용, 그림, 화면, 파일, 계정은 보내지 않는다.
+- 메뉴 막대 메뉴의 "익명 사용 통계 보내기"로 끈다. 개발용 빌드에는 키가 없어 보내지 않는다.
+
 그림은 시간이 지나도 저절로 사라지지 않는다. 그리기 모드를 끄거나(⌥Tab, Esc, 다른 앱으로 전환) ⌫를 누르면 지워진다.
 
 ## 빌드와 실행
@@ -46,7 +52,7 @@ open build/PenChalk.app
 swift scripts/make-icon.swift   # 앱 아이콘(Resources/AppIcon.icns) 다시 그리기
 ```
 
-배포용 빌드에 자동 업데이트를 넣으려면 `release.config`에 `GITHUB_REPO`, `SPARKLE_PUBLIC_KEY`, `NOTARY_PROFILE`을 적는다. 새 버전은 창 없이 내려받아 앱을 끌 때 설치된다. 이 파일은 git에 올리지 않는다.
+배포용 빌드에 자동 업데이트를 넣으려면 `release.config`에 `GITHUB_REPO`, `SPARKLE_PUBLIC_KEY`, `NOTARY_PROFILE`, 선택으로 `POSTHOG_PROJECT_KEY`를 적는다. 새 버전은 창 없이 내려받아 앱을 끌 때 설치된다. 이 파일은 git에 올리지 않는다.
 
 다른 도구에서 켜고 끄려면 분산 알림 `club.vibebuild.penchalk.toggle`을 보낸다.
 
@@ -61,5 +67,6 @@ swift scripts/make-icon.swift   # 앱 아이콘(Resources/AppIcon.icns) 다시 �
 - `KeystrokeMonitor`, `KeystrokeFormatter`, `KeystrokeWindow`: 키 입력 표시. 듣기, 키캡으로 바꾸기, 화면 표시.
 - `HotKey`: 전역 단축키 ⌥ + Tab 등록.
 - `AppUpdater`: 자동 업데이트(Sparkle). 배포용 빌드에서만 켜진다.
+- `UsageStats`: 익명 사용 통계(PostHog). 배포용 빌드에 키가 있을 때만 켜진다.
 - `L10n`: 화면 문구. 시스템 언어가 한국어면 한국어, 아니면 영어.
 - `AppDelegate`: 그리기 모드 전환, 키 처리, 메뉴 막대.

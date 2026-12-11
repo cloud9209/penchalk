@@ -54,7 +54,8 @@ Turn it on with the keyboard button in the toolbar or from the menu bar menu. Th
 
 - Showing pressed keys needs the **Input Monitoring** permission. macOS asks the first time you turn it on. Drawing does not need any permission.
 - Pressed keys are shown on screen and then discarded. Nothing is stored, logged, or sent anywhere.
-- The app makes no network requests except to check for updates.
+- The app makes two kinds of network requests: checking for updates, and anonymous usage counts.
+- **Anonymous usage counts** go to [PostHog](https://posthog.com). They are: the app opened, drawing mode started, how many shapes of each tool were drawn in one drawing session, and showing pressed keys turned on. Each comes with the app version, the macOS version, and a random ID created on first launch. Key contents, drawings, screenshots, files, and accounts are never sent. Turn it off with **Share Anonymous Usage Stats** in the menu bar menu. See [`UsageStats.swift`](Sources/PenChalk/UsageStats.swift) for exactly what is sent.
 
 The source is here so you can check.
 

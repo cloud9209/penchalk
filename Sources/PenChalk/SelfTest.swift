@@ -118,6 +118,19 @@ enum SelfTest {
             check("status icon (\(name)) draws a shape", darkPixels > 40 && darkPixels < 900)
         }
 
+        // 사용 통계 본문에 정해 둔 항목만 들어가는지 확인한다.
+        let stats = UsageStats.shared
+        let ended = stats.payload(for: .drawingEnded, properties: ["shapes": 3, "shapes_brush": 2, "shapes_rectangle": 1])
+        let allowedTop: Set<String> = ["api_key", "event", "distinct_id", "properties"]
+        let baseProperties: Set<String> = ["app_version", "os_version", "$process_person_profile", "$geoip_disable", "$ip", "shapes"]
+        let allowedProperties = baseProperties.union(Tool.allCases.map { "shapes_\($0.rawValue)" })
+        let properties = ended["properties"] as? [String: Any] ?? [:]
+        check("usage stats payload has only the listed fields",
+              Set(ended.keys) == allowedTop && Set(properties.keys).isSubset(of: allowedProperties))
+        check("usage stats event names are the four listed ones", UsageStats.Event.allCases.count == 4)
+        check("usage stats ID is random and stays the same",
+              (ended["distinct_id"] as? String)?.count == 36 && ended["distinct_id"] as? String == stats.payload(for: .appOpened)["distinct_id"] as? String)
+
         print(failures == 0 ? "ALL PASS" : "\(failures) FAILED")
         return failures == 0 ? 0 : 1
     }

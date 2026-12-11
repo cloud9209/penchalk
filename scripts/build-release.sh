@@ -6,6 +6,7 @@
 # release.config가 있으면 자동 업데이트 설정을 Info.plist에 넣는다. 형식은 다음과 같다.
 #   GITHUB_REPO=owner/repo
 #   SPARKLE_PUBLIC_KEY=<generate_keys가 출력한 공개 키>
+#   POSTHOG_PROJECT_KEY=<PostHog PenChalk 프로젝트의 phc_ 키>  (선택)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/lib.sh
@@ -29,6 +30,13 @@ if [ -f release.config ]; then
   /usr/libexec/PlistBuddy -c "Add :SUEnableAutomaticChecks bool true" "$PLIST"
   # 새 버전을 창 없이 내려받아 앱을 끌 때 설치한다. 강의나 녹화 중에 업데이트 창이 뜨지 않게 하기 위해서다.
   /usr/libexec/PlistBuddy -c "Add :SUAutomaticallyUpdate bool true" "$PLIST"
+  # 익명 사용 통계(PostHog). 키가 없으면 통계 기능 없이 빌드된다.
+  if [ -n "${POSTHOG_PROJECT_KEY:-}" ]; then
+    /usr/libexec/PlistBuddy -c "Add :PenChalkPostHogKey string $POSTHOG_PROJECT_KEY" "$PLIST"
+    /usr/libexec/PlistBuddy -c "Add :PenChalkPostHogHost string ${POSTHOG_HOST:-https://us.i.posthog.com}" "$PLIST"
+  else
+    echo "warning: release.config에 POSTHOG_PROJECT_KEY가 없어 사용 통계 없이 빌드합니다." >&2
+  fi
 else
   echo "warning: release.config가 없어 자동 업데이트 없이 빌드합니다." >&2
 fi
