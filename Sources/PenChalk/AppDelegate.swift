@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let state = AppSettings.shared
     private let history = History()
     private let updater = AppUpdater()
+    private lazy var welcome = WelcomeWindowController { [weak self] in self?.turnDrawingModeOn() }
     private var overlays: [CGDirectDisplayID: OverlayWindow] = [:]
     private var hotKey: HotKey?
     private var hotKeyFailureMenuItem: NSMenuItem?
@@ -39,6 +40,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DistributedNotificationCenter.default().addObserver(
             self, selector: #selector(toggleDrawingMode), name: Self.toggleNotification, object: nil
         )
+        // 소개 영상을 찍을 때만 쓰는 통로. 실제 키를 다른 앱에 보내지 않고 키 입력 표시를 띄운다.
+        if ProcessInfo.processInfo.environment["PENCHALK_DEMO"] == "1" {
+            DistributedNotificationCenter.default().addObserver(
+                self, selector: #selector(showDemoKeystroke(_:)), name: Notification.Name("club.vibebuild.penchalk.demo-key"), object: nil
+            )
+        }
+
+        if WelcomeWindowController.isFirstLaunch { welcome.present() }
     }
 
     // 앱을 다시 열면(Spotlight, Finder) 그리기 모드를 켠다.
@@ -82,6 +91,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         NSLog("PenChalk: keystroke display enabled = %d, listening = %d", state.showsKeystrokes ? 1 : 0, keystrokeMonitor?.isRunning == true ? 1 : 0)
         refreshStatusItem()
+    }
+
+    /// 알림의 object가 "keyCode:flags" 꼴이면 그 키를 화면에 띄운다(PENCHALK_DEMO=1일 때만 연결된다).
+    @objc private func showDemoKeystroke(_ notification: Notification) {
+        guard let parts = (notification.object as? String)?.split(separator: ":"), parts.count == 2,
+              let keyCode = Int(parts[0]), let flags = UInt64(parts[1]) else { return }
+        showKeystroke(keyCode: keyCode, flags: CGEventFlags(rawValue: flags))
+    }
+
+    @objc private func showWelcome() {
+        welcome.present()
     }
 
     @objc private func toggleKeystrokeDisplay() {
@@ -231,6 +251,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         keystrokeAccess.target = self
         menu.addItem(keystrokeAccess)
         keystrokeAccessMenuItem = keystrokeAccess
+        let help = NSMenuItem(title: L10n.text("How to Use PenChalk", "PenChalk 사용법"), action: #selector(showWelcome), keyEquivalent: "")
+        help.target = self
+        menu.addItem(help)
         if updater.isAvailable {
             let update = NSMenuItem(title: L10n.text("Check for Updates…", "업데이트 확인…"), action: #selector(AppUpdater.checkForUpdates), keyEquivalent: "")
             update.target = updater

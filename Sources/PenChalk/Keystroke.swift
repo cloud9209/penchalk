@@ -172,7 +172,8 @@ final class KeystrokeWindow: NSWindow {
         let size = content.fittingSize
         let frame = screen.frame
         setFrame(NSRect(
-            x: frame.midX - size.width / 2, y: frame.minY + frame.height * 0.14,
+            // 화면 아래쪽에 두되 도구 모음(아래에서 84~147pt)과 겹치지 않게 한다.
+            x: frame.midX - size.width / 2, y: frame.minY + max(frame.height * 0.14, 170),
             width: size.width, height: size.height
         ), display: true)
 

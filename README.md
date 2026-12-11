@@ -2,6 +2,8 @@
 
 Draw on your Mac screen while you teach, present, or record.
 
+![PenChalk drawing over a code editor and showing pressed keys](docs/demo.gif)
+
 I record coding lectures, and I kept needing three things at once: a pen that works over any app, a way to show which keys I just pressed, and a toolbar that stays out of the recording. So I built this.
 
 ## Features
@@ -17,7 +19,7 @@ I record coding lectures, and I kept needing three things at once: a pen that wo
 
 Download the latest `PenChalk-x.y.z.dmg` from [Releases](../../releases/latest), open it, and drag `PenChalk.app` to your Applications folder. The app is signed and notarized. It runs on macOS 13 or later, on Apple Silicon and Intel.
 
-PenChalk lives in the menu bar. It has no Dock icon.
+PenChalk lives in the menu bar. It has no Dock icon. The first time you open it, a short guide shows where it is and how to start.
 
 ## Shortcuts
 
