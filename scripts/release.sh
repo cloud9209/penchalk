@@ -4,6 +4,7 @@
 #   PenChalk-<버전>.dmg  사람이 내려받는 설치 파일
 #   appcast.xml          자동 업데이트 목록
 # 서명, Apple 공증, 공증 표 붙이기까지 한다. GitHub에 올리는 일은 하지 않는다.
+# 터미널 앞에서 직접 실행한다. 백그라운드로 돌리면 업데이트 서명 키를 키체인에서 읽지 못한다.
 # release.config에 GITHUB_REPO, SPARKLE_PUBLIC_KEY, NOTARY_PROFILE이 있어야 한다.
 set -euo pipefail
 cd "$(dirname "$0")/.."

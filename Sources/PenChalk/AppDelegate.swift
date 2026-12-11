@@ -245,8 +245,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func refreshStatusItem() {
-        let symbol = isDrawingModeOn ? "pencil.tip.crop.circle.fill" : "pencil.tip.crop.circle"
-        statusItem?.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "PenChalk")
+        statusItem?.button?.image = StatusIcon.image(isDrawing: isDrawingModeOn)
         toggleMenuItem?.title = isDrawingModeOn
             ? L10n.text("Stop Drawing (⌥Tab)", "그리기 끄기 (⌥Tab)")
             : L10n.text("Start Drawing (⌥Tab)", "그리기 켜기 (⌥Tab)")

@@ -95,6 +95,29 @@ enum SelfTest {
               !KeystrokeFormatter.isCombination(flags: [.maskSecondaryFn]) && KeystrokeFormatter.isCombination(flags: [.maskShift]))
         check("command space is shown", symbols(49, [.maskCommand]) == "⌘ ␣")
 
+        // 메뉴 막대 아이콘을 크게 그려 저장한다.
+        for (name, isDrawing) in [("off", false), ("on", true)] {
+            let icon = StatusIcon.image(isDrawing: isDrawing)
+            let side = 144
+            let rep = NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8, samplesPerPixel: 4,
+                hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+            )!
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+            NSColor.white.setFill()
+            NSRect(x: 0, y: 0, width: side, height: side).fill()
+            icon.draw(in: NSRect(x: 0, y: 0, width: side, height: side))
+            NSGraphicsContext.restoreGraphicsState()
+            let iconURL = URL(fileURLWithPath: outputDirectory).appendingPathComponent("penchalk-status-\(name).png")
+            try? rep.representation(using: .png, properties: [:])?.write(to: iconURL)
+            var darkPixels = 0
+            for x in stride(from: 0, to: side, by: 4) { for y in stride(from: 0, to: side, by: 4) {
+                if let color = rep.colorAt(x: x, y: y), color.redComponent < 0.5 { darkPixels += 1 }
+            } }
+            check("status icon (\(name)) draws a shape", darkPixels > 40 && darkPixels < 900)
+        }
+
         print(failures == 0 ? "ALL PASS" : "\(failures) FAILED")
         return failures == 0 ? 0 : 1
     }
