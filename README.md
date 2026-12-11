@@ -1,5 +1,9 @@
 # PenChalk
 
+[![Latest release](https://img.shields.io/github/v/release/cloud9209/penchalk)](https://github.com/cloud9209/penchalk/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/cloud9209/penchalk/total)](https://github.com/cloud9209/penchalk/releases)
+[![License: MIT](https://img.shields.io/github/license/cloud9209/penchalk)](LICENSE)
+
 Draw on your Mac screen while you teach, present, or record.
 
 ![PenChalk drawing over a code editor and showing pressed keys](docs/demo.gif)
